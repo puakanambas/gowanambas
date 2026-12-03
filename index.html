@@ -735,13 +735,13 @@
                     <div class="w-16 h-1 bg-pink-500 mx-auto rounded-full"></div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <a href="https://www.instagram.com/gow_anambaskab" target="_blank" class="social-stat-card rounded-2xl p-5 flex items-center gap-5 group">
+                    <a href="https://www.instagram.com/gow.anambas?fqnt=MTFqbHk1eHd4OHk4bQ==" target="_blank" rel="noopener noreferrer" class="social-stat-card rounded-2xl p-5 flex items-center gap-5 group">
                         <div class="w-14 h-14 rounded-full bg-pink-600/20 text-pink-500 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform"> <i class="fab fa-instagram"></i> </div>
-                        <div class="flex-1"> <p class="text-slate-400 text-xs font-bold uppercase mb-1">Instagram</p> <div class="flex items-baseline gap-1"> <span class="text-3xl font-bold text-white counter-anim" data-target="1.502">0</span> <span class="text-sm text-slate-500 font-medium">Pengikut</span> </div> </div>
+                        <div class="flex-1"> <p class="text-slate-400 text-xs font-bold uppercase mb-1">Instagram</p> <div class="flex items-baseline gap-1"> <span class="text-3xl font-bold text-white counter-anim" data-target="3364">0</span> <span class="text-sm text-slate-500 font-medium">Pengikut</span> </div> </div>
                     </a>
                     <a href="https://www.facebook.com/share/14JrYrAff1V/" target="_blank" class="social-stat-card rounded-2xl p-5 flex items-center gap-5 group">
                         <div class="w-14 h-14 rounded-full bg-blue-600/20 text-blue-500 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform"> <i class="fab fa-facebook-f"></i> </div>
-                        <div class="flex-1"> <p class="text-slate-400 text-xs font-bold uppercase mb-1">Facebook</p> <div class="flex items-baseline gap-1"> <span class="text-3xl font-bold text-white counter-anim" data-target="173">0</span> <span class="text-sm text-slate-500 font-medium">Pengikut</span> </div> </div>
+                        <div class="flex-1"> <p class="text-slate-400 text-xs font-bold uppercase mb-1">Facebook</p> <div class="flex items-baseline gap-1"> <span class="text-3xl font-bold text-white counter-anim" data-target="242">0</span> <span class="text-sm text-slate-500 font-medium">Pengikut</span> </div> </div>
                     </a>
                     <a href="mailto:gow.anambas@gmail.com" class="social-stat-card rounded-2xl p-5 flex items-center gap-5 group">
                         <div class="w-14 h-14 rounded-full bg-amber-500/20 text-amber-500 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform"> <i class="fas fa-envelope"></i> </div>
@@ -759,7 +759,7 @@
                     <p class="text-slate-600 text-sm">&copy; <span id="copyright-year"></span> GOW Kepulauan Anambas. All Rights Reserved. <a href="#/admin" id="secret-admin-link" class="text-slate-700/60 hover:text-pink-500/80 transition-colors ml-1.5 inline-block" title="Admin Portal"><i class="fas fa-lock text-[10px]"></i></a></p>
                 </div>
                 <div class="flex justify-center md:justify-end gap-4">
-                    <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-pink-600 hover:text-white transition-all"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.instagram.com/gow.anambas?fqnt=MTFqbHk1eHd4OHk4bQ==" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-pink-600 hover:text-white transition-all"><i class="fab fa-instagram"></i></a>
                     <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-blue-600 hover:text-white transition-all"><i class="fab fa-facebook-f"></i></a>
                     <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-amber-500 hover:text-white transition-all"><i class="fas fa-envelope"></i></a>
                 </div>
@@ -2256,7 +2256,7 @@
                     if (entry.isIntersecting) {
                         const counter = entry.target; const target = +counter.getAttribute('data-target');
                         let count = 0; const inc = target / 50;
-                        const update = () => { count += inc; if (count < target) { counter.innerText = Math.ceil(count); requestAnimationFrame(update); } else { counter.innerText = target; } };
+                        const update = () => { count += inc; if (count < target) { counter.innerText = Math.ceil(count).toLocaleString('id-ID'); requestAnimationFrame(update); } else { counter.innerText = target.toLocaleString('id-ID'); } };
                         update(); observer.unobserve(counter);
                     }
                 });
