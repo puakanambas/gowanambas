@@ -1,0 +1,90 @@
+[
+  {
+    "id": "umkm-1",
+    "nama": "Luti Gendang Anambas Khas Tarempa",
+    "kategori": "Kuliner & Olahan Laut",
+    "pemilik": "Ibu Rahmawati (UKM Kasih Ibu)",
+    "wilayah": "Tarempa, Siantan",
+    "harga": "Rp 35.000 / porsi (10 pcs)",
+    "deskripsi": "Roti goreng khas Anambas renyah di luar, lembut di dalam dengan isian abon ikan tongkol segar rempah istimewa.",
+    "foto": "https://images.unsplash.com/photo-1509722747041-616f39b57569?auto=format&fit=crop&w=600&q=80",
+    "wa": "6281270001234"
+  },
+  {
+    "id": "umkm-2",
+    "nama": "Kain Tenun Cual Anambas Motif Flora Laut",
+    "kategori": "Busana & Tenun",
+    "pemilik": "Ibu Kasmawati (Kelompok Tenun Cual Siantan)",
+    "wilayah": "Jemaja Timur",
+    "harga": "Rp 450.000 / lembar",
+    "deskripsi": "Tenun tradisional khas Kepulauan Anambas ditenun tangan dengan benang pewarna alam dan motif khas pesisir.",
+    "foto": "https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=600&q=80",
+    "wa": "6281233445566"
+  },
+  {
+    "id": "umkm-3",
+    "nama": "Kerupuk Atom Ikan Tongkol Premium",
+    "kategori": "Kuliner & Olahan Laut",
+    "pemilik": "Ibu Hj. Salmiah (KUB Bahari Murni)",
+    "wilayah": "Palmatak",
+    "harga": "Rp 25.000 / pack 250gr",
+    "deskripsi": "Kerupuk khas Anambas terbuat dari 100% daging ikan segar tanpa pengawet, gurih, renyah, dan kaya protein.",
+    "foto": "https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=600&q=80",
+    "wa": "6281388776655"
+  },
+  {
+    "id": "umkm-4",
+    "nama": "Minyak Kelapa Murni (VCO) Anambas Organik",
+    "kategori": "Kecantikan & Herbal",
+    "pemilik": "Ibu Nurhayati (Kelompok Tani Nyamuk)",
+    "wilayah": "Siantan Timur",
+    "harga": "Rp 50.000 / botol 250ml",
+    "deskripsi": "Virgin Coconut Oil diolah secara dingin (cold-pressed) dari kelapa organik pilihan Kepulauan Anambas.",
+    "foto": "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=600&q=80",
+    "wa": "6285211223344"
+  },
+  {
+    "id": "umkm-5",
+    "nama": "Anyaman Pandan & Souvenir Kerang Pesisir",
+    "kategori": "Kerajinan & Souvenir",
+    "pemilik": "Ibu Rosdiana (Sentra Kreatif Wanita Kuto Siantan)",
+    "wilayah": "Kuto Siantan",
+    "harga": "Rp 45.000 - Rp 150.000",
+    "deskripsi": "Tas, tempat tisu, dan cenderamata khas hasil kerajinan tangan wanita pesisir menggunakan serat alami pandan laut.",
+    "foto": "https://images.unsplash.com/photo-1590736704728-f4730bb30770?auto=format&fit=crop&w=600&q=80",
+    "wa": "6282277889900"
+  },
+  {
+    "id": "umkm-6",
+    "nama": "Sambal Lada Garam Ikan Bilis Anambas",
+    "kategori": "Kuliner & Olahan Laut",
+    "pemilik": "Ibu Fatimah (UKM Dapur Siantan)",
+    "wilayah": "Tarempa",
+    "harga": "Rp 30.000 / jar 150gr",
+    "deskripsi": "Olahan ikan bilis/teri segar khas Anambas digoreng krispi dengan bumbu lada garam pedas gurih nagih.",
+    "foto": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
+    "wa": "6281270001234"
+  },
+  {
+    "id": "umkm-7",
+    "nama": "Batik Motif Gurita & Karal Anambas",
+    "kategori": "Busana & Tenun",
+    "pemilik": "Ibu Halimah (Sanggar Batik Pesisir)",
+    "wilayah": "Letung, Jemaja",
+    "harga": "Rp 225.000 / lembar",
+    "deskripsi": "Batik cap & tulis dengan motif biodiversitas laut Kepulauan Anambas buatan karya tangan ibu-ibu binaan GOW.",
+    "foto": "https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&w=600&q=80",
+    "wa": "6282165439876"
+  },
+  {
+    "id": "umkm-8",
+    "nama": "Teh Celup Herbal Bunga Rosella Anambas",
+    "kategori": "Kecantikan & Herbal",
+    "pemilik": "Ibu Mariam (Kelompok Herbal Asri Palmatak)",
+    "wilayah": "Palmatak",
+    "harga": "Rp 20.000 / kotak (15 kantong)",
+    "deskripsi": "Minuman kesehatan diproduksi dari kelopak bunga rosella organik kaya antioksidan dan vitamin C.",
+    "foto": "https://images.unsplash.com/photo-1597481499750-3e6b22637e12?auto=format&fit=crop&w=600&q=80",
+    "wa": "6281388776655"
+  }
+]

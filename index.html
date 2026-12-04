@@ -937,41 +937,82 @@
             }
         ];
 
-        let umkmProducts = [];
+        let umkmProducts = [...defaultUmkmProducts];
         try {
             const savedUmkm = localStorage.getItem('gow_umkm_custom');
             if (savedUmkm) {
-                umkmProducts = JSON.parse(savedUmkm);
-            } else {
-                umkmProducts = [...defaultUmkmProducts];
+                const parsedUmkm = JSON.parse(savedUmkm);
+                if (Array.isArray(parsedUmkm)) {
+                    umkmProducts = parsedUmkm;
+                }
             }
         } catch(e) {
             umkmProducts = [...defaultUmkmProducts];
         }
 
-        const openAdminUmkmModal = () => {
-            const modalPlaceholder = document.getElementById('modal-placeholder');
-            
-            const renderUmkmListHtml = () => {
-                if (!umkmProducts.length) {
-                    return `<div class="p-4 text-center text-slate-400 text-xs">Belum ada produk UMKM. Silakan tambah produk baru.</div>`;
+        const escapeUmkmHtml = (str = '') => String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+        const fetchUmkmFromServer = async () => {
+            try {
+                const res = await fetch('/api/umkm', { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data)) {
+                        umkmProducts = data;
+                        try {
+                            localStorage.setItem('gow_umkm_custom', JSON.stringify(data));
+                        } catch (e) {}
+                        loadUmkmProducts();
+                        const adminListContainer = document.getElementById('admin-umkm-list-container');
+                        if (adminListContainer) {
+                            adminListContainer.innerHTML = renderUmkmListHtml();
+                        }
+                    }
                 }
-                return umkmProducts.map((p, idx) => `
-                    <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 flex items-center justify-between gap-3 text-xs">
-                        <div class="flex items-center gap-3 overflow-hidden">
-                            <img src="${p.foto}" class="w-12 h-12 rounded-lg object-cover shrink-0 border border-slate-600" onerror="this.src='https://images.unsplash.com/photo-1509722747041-616f39b57569?auto=format&fit=crop&w=600&q=80'">
-                            <div class="truncate">
-                                <h4 class="font-bold text-white truncate">${p.nama}</h4>
-                                <p class="text-pink-400 text-[11px] truncate">${p.pemilik} • ${p.harga}</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="editUmkmItem(${idx})" class="bg-slate-700 hover:bg-pink-600 text-white p-2 rounded-lg transition-colors cursor-pointer" title="Edit"><i class="fas fa-edit"></i></button>
-                            <button onclick="deleteUmkmItem(${idx})" class="bg-slate-700 hover:bg-red-600 text-white p-2 rounded-lg transition-colors cursor-pointer" title="Hapus"><i class="fas fa-trash"></i></button>
+            } catch (err) {
+                // Fallback ke data lokal jika server tidak tersedia
+            }
+        };
+
+        const renderUmkmListHtml = () => {
+            if (!umkmProducts.length) {
+                return `<div class="p-4 text-center text-slate-400 text-xs">Belum ada produk UMKM. Silakan tambah produk baru.</div>`;
+            }
+            return umkmProducts.map((p, idx) => `
+                <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 flex items-center justify-between gap-3 text-xs">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <img src="${escapeUmkmHtml(p.foto)}" class="w-12 h-12 rounded-lg object-cover shrink-0 border border-slate-600" onerror="this.src='https://images.unsplash.com/photo-1509722747041-616f39b57569?auto=format&fit=crop&w=600&q=80'">
+                        <div class="truncate">
+                            <h4 class="font-bold text-white truncate">${escapeUmkmHtml(p.nama)}</h4>
+                            <p class="text-pink-400 text-[11px] truncate">${escapeUmkmHtml(p.pemilik)} • ${escapeUmkmHtml(p.harga)}</p>
                         </div>
                     </div>
-                `).join('');
-            };
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="editUmkmItem(${idx})" class="bg-slate-700 hover:bg-pink-600 text-white p-2 rounded-lg transition-colors cursor-pointer" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteUmkmItem(${idx})" class="bg-slate-700 hover:bg-red-600 text-white p-2 rounded-lg transition-colors cursor-pointer" title="Hapus"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const openAdminUmkmModal = async () => {
+            const isValid = await verifyAdminSession();
+            if (!isValid) {
+                updateAdminUIState(false);
+                renderAdminLoginModal('umkm');
+                return;
+            }
+            updateAdminUIState(true);
+            await fetchUmkmFromServer();
+
+            const modalPlaceholder = document.getElementById('modal-placeholder');
+            
+            // Menggunakan helper global renderUmkmListHtml() agar dapat disinkronkan setelah fetch server
 
             modalPlaceholder.innerHTML = `
             <div id="admin-umkm-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-[100] modal-overlay transition-opacity duration-300">
@@ -1059,7 +1100,7 @@
                         <!-- DAFTAR PRODUK YANG SUDAH ADA -->
                         <div>
                             <div class="flex items-center justify-between mb-2">
-                                <h4 class="font-bold text-xs text-slate-300 uppercase tracking-wider">Daftar Produk (${umkmProducts.length})</h4>
+                                <h4 class="font-bold text-xs text-slate-300 uppercase tracking-wider">Daftar Produk (<span id="admin-umkm-count">${umkmProducts.length}</span>)</h4>
                                 <button id="btn-reset-umkm-default" class="text-[11px] text-amber-400 hover:underline cursor-pointer">Reset ke Bawaan</button>
                             </div>
                             <div id="admin-umkm-list-container" class="space-y-2">
@@ -1108,29 +1149,44 @@
                 document.getElementById('btn-cancel-umkm-edit').classList.remove('hidden');
             };
 
-            window.deleteUmkmItem = (idx) => {
+            window.deleteUmkmItem = async (idx) => {
                 const item = umkmProducts[idx];
                 if (confirm(`Apakah Anda yakin ingin menghapus produk "${item?.nama || 'ini'}"?`)) {
+                    const prevProducts = [...umkmProducts];
                     umkmProducts.splice(idx, 1);
-                    saveUmkmCustomData();
+                    const synced = await saveUmkmCustomData();
+                    if (!synced) {
+                        umkmProducts = prevProducts;
+                        loadUmkmProducts();
+                        return;
+                    }
                     document.getElementById('admin-umkm-list-container').innerHTML = renderUmkmListHtml();
-                    showToast('Produk UMKM berhasil dihapus.');
+                    const countEl = document.getElementById('admin-umkm-count');
+                    if (countEl) countEl.innerText = umkmProducts.length;
+                    showToast('Produk UMKM berhasil dihapus untuk semua perangkat.');
                     resetForm();
                 }
             };
 
-            document.getElementById('btn-reset-umkm-default').onclick = () => {
-                if (confirm('Kembalikan semua katalog UMKM ke data bawaan asli? Data perubahan lokal Anda akan diset ulang.')) {
-                    localStorage.removeItem('gow_umkm_custom');
+            document.getElementById('btn-reset-umkm-default').onclick = async () => {
+                if (confirm('Kembalikan semua katalog UMKM ke data bawaan asli? Perubahan akan berlaku untuk semua pengguna.')) {
+                    const prevProducts = [...umkmProducts];
                     umkmProducts = [...defaultUmkmProducts];
-                    loadUmkmProducts();
+                    const synced = await saveUmkmCustomData();
+                    if (!synced) {
+                        umkmProducts = prevProducts;
+                        loadUmkmProducts();
+                        return;
+                    }
                     document.getElementById('admin-umkm-list-container').innerHTML = renderUmkmListHtml();
-                    showToast('Katalog UMKM berhasil direset ke bawaan.');
+                    const countEl = document.getElementById('admin-umkm-count');
+                    if (countEl) countEl.innerText = umkmProducts.length;
+                    showToast('Katalog UMKM berhasil direset ke bawaan untuk semua perangkat.');
                     resetForm();
                 }
             };
 
-            document.getElementById('btn-save-umkm-item').onclick = () => {
+            document.getElementById('btn-save-umkm-item').onclick = async () => {
                 const idx = parseInt(document.getElementById('edit-umkm-index').value);
                 const nama = document.getElementById('form-umkm-nama').value.trim();
                 const kategori = document.getElementById('form-umkm-kategori').value;
@@ -1159,25 +1215,85 @@
                     wa
                 };
 
+                const prevProducts = [...umkmProducts];
                 if (idx >= 0) {
                     umkmProducts[idx] = newItem;
-                    showToast(`Produk "${nama}" berhasil diperbarui.`);
                 } else {
                     umkmProducts.unshift(newItem);
-                    showToast(`Produk "${nama}" berhasil ditambahkan.`);
                 }
 
-                saveUmkmCustomData();
+                const saveBtn = document.getElementById('btn-save-umkm-item');
+                const saveBtnText = document.getElementById('btn-save-umkm-text');
+                const originalLabel = saveBtnText ? saveBtnText.innerText : 'Simpan Produk';
+                if (saveBtn) saveBtn.disabled = true;
+                if (saveBtnText) saveBtnText.innerText = 'Menyimpan ke server...';
+
+                const synced = await saveUmkmCustomData();
+
+                if (saveBtn) saveBtn.disabled = false;
+                if (saveBtnText) saveBtnText.innerText = originalLabel;
+
+                if (!synced) {
+                    umkmProducts = prevProducts;
+                    loadUmkmProducts();
+                    return;
+                }
+
+                showToast(idx >= 0 ? `Produk "${nama}" diperbarui untuk semua perangkat.` : `Produk "${nama}" ditambahkan untuk semua perangkat.`);
                 document.getElementById('admin-umkm-list-container').innerHTML = renderUmkmListHtml();
+                const countEl = document.getElementById('admin-umkm-count');
+                if (countEl) countEl.innerText = umkmProducts.length;
                 resetForm();
             };
         };
 
-        const saveUmkmCustomData = () => {
+        const saveUmkmCustomData = async () => {
+            const token = localStorage.getItem('gow_admin_token');
+            if (!token) {
+                showToast('⚠️ Sesi admin berakhir. Silakan login kembali.');
+                updateAdminUIState(false);
+                renderAdminLoginModal('umkm');
+                return false;
+            }
+
+            try {
+                const res = await fetch('/api/admin/umkm', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ products: umkmProducts })
+                });
+
+                if (res.status === 401) {
+                    localStorage.removeItem('gow_admin_token');
+                    localStorage.removeItem('gow_admin_session_data');
+                    updateAdminUIState(false);
+                    showToast('⚠️ Sesi admin berakhir. Silakan login kembali.');
+                    renderAdminLoginModal('umkm');
+                    return false;
+                }
+
+                if (!res.ok) {
+                    showToast('❌ Gagal menyimpan katalog UMKM ke server.');
+                    return false;
+                }
+
+                const resData = await res.json();
+                if (resData && Array.isArray(resData.products)) {
+                    umkmProducts = resData.products;
+                }
+            } catch (e) {
+                showToast('❌ Tidak dapat terhubung ke server untuk menyimpan katalog UMKM.');
+                return false;
+            }
+
             try {
                 localStorage.setItem('gow_umkm_custom', JSON.stringify(umkmProducts));
             } catch(e) {}
             loadUmkmProducts();
+            return true;
         };
 
         const loadUmkmProducts = () => {
@@ -1189,7 +1305,7 @@
 
             const filtered = umkmProducts.filter(p => {
                 const matchCat = selectedUmkmCategory === 'Semua' || p.kategori === selectedUmkmCategory;
-                const matchQuery = !query || p.nama.toLowerCase().includes(query) || p.pemilik.toLowerCase().includes(query) || p.deskripsi.toLowerCase().includes(query) || p.wilayah.toLowerCase().includes(query);
+                const matchQuery = !query || (p.nama || '').toLowerCase().includes(query) || (p.pemilik || '').toLowerCase().includes(query) || (p.deskripsi || '').toLowerCase().includes(query) || (p.wilayah || '').toLowerCase().includes(query);
                 return matchCat && matchQuery;
             });
 
@@ -1208,18 +1324,18 @@
                 <div class="card-base rounded-2xl overflow-hidden flex flex-col justify-between group hover:border-pink-500/50 transition-all duration-300 transform hover:-translate-y-1">
                     <div>
                         <div class="relative h-48 overflow-hidden bg-slate-900">
-                            <img src="${p.foto}" alt="${p.nama}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.src='https://images.unsplash.com/photo-1509722747041-616f39b57569?auto=format&fit=crop&w=600&q=80'">
-                            <span class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-pink-400 text-[10px] font-bold px-3 py-1 rounded-full border border-pink-500/30 uppercase tracking-wide">${p.kategori}</span>
-                            <span class="absolute bottom-3 right-3 bg-slate-950/90 text-lime-400 font-bold text-xs px-3 py-1 rounded-lg border border-lime-500/30 shadow-lg">${p.harga}</span>
+                            <img src="${escapeUmkmHtml(p.foto)}" alt="${escapeUmkmHtml(p.nama)}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.src='https://images.unsplash.com/photo-1509722747041-616f39b57569?auto=format&fit=crop&w=600&q=80'">
+                            <span class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-pink-400 text-[10px] font-bold px-3 py-1 rounded-full border border-pink-500/30 uppercase tracking-wide">${escapeUmkmHtml(p.kategori)}</span>
+                            <span class="absolute bottom-3 right-3 bg-slate-950/90 text-lime-400 font-bold text-xs px-3 py-1 rounded-lg border border-lime-500/30 shadow-lg">${escapeUmkmHtml(p.harga)}</span>
                         </div>
                         <div class="p-5">
-                            <h3 class="text-lg font-bold text-white mb-2 leading-snug group-hover:text-pink-400 transition-colors">${p.nama}</h3>
-                            <p class="text-xs text-pink-400 font-medium mb-2 flex items-center gap-1.5"><i class="fas fa-store"></i> ${p.pemilik} (${p.wilayah})</p>
-                            <p class="text-slate-400 text-xs leading-relaxed line-clamp-2 mb-4">${p.deskripsi}</p>
+                            <h3 class="text-lg font-bold text-white mb-2 leading-snug group-hover:text-pink-400 transition-colors">${escapeUmkmHtml(p.nama)}</h3>
+                            <p class="text-xs text-pink-400 font-medium mb-2 flex items-center gap-1.5"><i class="fas fa-store"></i> ${escapeUmkmHtml(p.pemilik)} (${escapeUmkmHtml(p.wilayah)})</p>
+                            <p class="text-slate-400 text-xs leading-relaxed line-clamp-2 mb-4">${escapeUmkmHtml(p.deskripsi)}</p>
                         </div>
                     </div>
                     <div class="p-5 pt-0">
-                        <a href="https://wa.me/${p.wa}?text=Halo%20${encodeURIComponent(p.pemilik)},%20saya%20tertarik%20membeli%20produk%20${encodeURIComponent(p.nama)}%20dari%20Katalog%20GOW%20Anambas." target="_blank" rel="noopener noreferrer" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-lg hover:shadow-emerald-600/30">
+                        <a href="https://wa.me/${escapeUmkmHtml(p.wa)}?text=Halo%20${encodeURIComponent(p.pemilik || '')},%20saya%20tertarik%20membeli%20produk%20${encodeURIComponent(p.nama || '')}%20dari%20Katalog%20GOW%20Anambas." target="_blank" rel="noopener noreferrer" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-lg hover:shadow-emerald-600/30">
                             <i class="fab fa-whatsapp text-sm"></i> Pesan via WhatsApp
                         </a>
                     </div>
@@ -1248,7 +1364,7 @@
             } else if (hash === '#/pengurus') {
                 document.getElementById('page-pengurus').classList.add('active'); window.scrollTo(0, 0);
             } else if (hash === '#/umkm') {
-                document.getElementById('page-umkm').classList.add('active'); loadUmkmProducts(); window.scrollTo(0, 0);
+                document.getElementById('page-umkm').classList.add('active'); loadUmkmProducts(); fetchUmkmFromServer(); window.scrollTo(0, 0);
             } else if (hash === '#/kegiatan') {
                 document.getElementById('page-kegiatan').classList.add('active'); applyFilters(); window.scrollTo(0, 0);
             } else if (hash.startsWith('#/kegiatan/')) {
@@ -1766,7 +1882,7 @@
             renderAdminLoginModal();
         };
 
-        const renderAdminLoginModal = () => {
+        const renderAdminLoginModal = (targetModal = 'data') => {
             const modalPlaceholder = document.getElementById('modal-placeholder');
             modalPlaceholder.innerHTML = `
             <div id="admin-login-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-[100] modal-overlay transition-opacity duration-300 opacity-0">
@@ -1908,8 +2024,12 @@
                         localStorage.setItem('gow_admin_token', token);
                         updateAdminUIState(true);
                         showToast('Login berhasil! Membuka panel pengelolaan...');
-                        const currentCat = document.querySelector('.data-filter-btn.active')?.dataset.category || 'Kependudukan';
-                        renderAdminEditorModal(currentCat);
+                        if (targetModal === 'umkm') {
+                            openAdminUmkmModal();
+                        } else {
+                            const currentCat = document.querySelector('.data-filter-btn.active')?.dataset.category || 'Kependudukan';
+                            renderAdminEditorModal(currentCat);
+                        }
                     } else {
                         errorBox.classList.remove('hidden');
                         errorMsg.textContent = 'Username atau password salah.';
@@ -2484,7 +2604,7 @@
 
             // Initial Load
             checkAdminSession();
-            loadStatistik(); loadProgramKerja(); loadPengurusInti(); loadOrganisasi(); loadKegiatan(); loadDataTerpilah(); loadUmkmProducts();
+            loadStatistik(); loadProgramKerja(); loadPengurusInti(); loadOrganisasi(); loadKegiatan(); loadDataTerpilah(); loadUmkmProducts(); fetchUmkmFromServer();
             initSlideshow(); animateCounters(); observeSections(); router();
         };
 
